@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Large Data Set Revision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eef2f6;--panel:#ffffff;--ink:#13243b;--muted:#5b6b80;--line:#d6dee8;
+    --baro:#1f6fb2;--baro-deep:#134a78;--sun:#f0a830;--sun-soft:#fdf1d8;
+    --alert:#c4502e;--alert-soft:#fbe7df;--ok:#2f8f6b;
+    --shadow:0 1px 2px rgba(19,36,59,.06),0 6px 18px rgba(19,36,59,.08);
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header.hero{background:linear-gradient(135deg,var(--baro-deep),var(--baro));color:#fff;padding:26px 0 22px;border-bottom:3px solid var(--sun)}
+  .hero .wrap{display:flex;align-items:center;gap:14px}
+  .dial{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.55);position:relative;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18),transparent 70%)}
+  .dial::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:15px;background:var(--sun);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(38deg);border-radius:2px}
+  .dial::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
+  .hero h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:22px;margin:0;letter-spacing:.2px}
+  .hero p{margin:2px 0 0;font-size:12.5px;opacity:.82;font-family:"JetBrains Mono",monospace}
+  nav.tabs{position:sticky;top:0;z-index:20;background:rgba(238,242,246,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+  .tabs .wrap::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:13px;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .tab[aria-selected="true"]{background:var(--baro);color:#fff;border-color:var(--baro)}
+  section{display:none;padding-top:18px} section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--baro);margin:0 0 10px;font-weight:700}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 15px;margin-bottom:12px}
+  .card h3{font-family:"Space Grotesk",sans-serif;margin:0 0 4px;font-size:16px}
+  .alert{background:var(--alert-soft);border:1px solid #f0c3b3;border-radius:14px;padding:13px 15px;margin-bottom:12px}
+  .alert b{color:var(--alert)}
+  .pin{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.08em;background:var(--alert);color:#fff;padding:2px 7px;border-radius:6px;margin-bottom:7px;text-transform:uppercase}
+  .stat{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .stat .b{flex:1 1 130px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow)}
+  .stat .b .n{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:18px;color:var(--baro-deep)}
+  .stat .b .l{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .vrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;box-shadow:var(--shadow)}
+  .vrow .name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14.5px}
+  .vrow .unit{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;color:var(--baro);background:#eaf2fa;border-radius:7px;padding:3px 8px;white-space:nowrap;justify-self:end}
+  .vrow .meta{grid-column:1 / -1;font-size:12px;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:5px}
+  .t-cont{background:#e7f0e9;color:var(--ok)} .t-disc{background:var(--sun-soft);color:#9a6a09} .t-qual{background:#ece7f5;color:#6b4fa3}
+  .citygrid{display:grid;grid-template-columns:1fr;gap:10px}
+  .city{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .city::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .city.uk::before{background:var(--baro)} .city.os::before{background:var(--sun)}
+  .city h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-family:"Space Grotesk",sans-serif;font-size:15.5px}
+  .flagtag{font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:5px}
+  .flagtag.uk{background:#eaf2fa;color:var(--baro-deep)} .flagtag.os{background:var(--sun-soft);color:#9a6a09}
+  .city p{margin:0;font-size:12.5px;color:var(--muted)} .city .key{color:var(--ink);font-weight:600}
+  .tmpl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .tmpl .q{font-weight:600;font-size:13.5px;margin-bottom:6px}
+  .tmpl .a{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.5;color:var(--baro-deep);background:#f3f8fc;border-left:3px solid var(--baro);border-radius:0 8px 8px 0;padding:9px 11px}
+  .tmpl .a em{color:var(--alert);font-style:normal;font-weight:700}
+  .qbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:12px;padding:6px 11px;border-radius:999px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .progress{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
+  .progress b{color:var(--baro-deep)}
+  .flip{perspective:1200px;margin-bottom:14px}
+  .flipinner{position:relative;width:100%;min-height:230px;transition:transform .5s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}
+  .flip.show .flipinner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow)}
+  .front{background:linear-gradient(160deg,#fff,#f4f8fc);border:1px solid var(--line)}
+  .back{background:linear-gradient(160deg,var(--baro-deep),var(--baro));color:#fff;transform:rotateY(180deg);border:1px solid var(--baro-deep)}
+  .face .cat{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.7;margin-bottom:10px}
+  .front .cat{color:var(--baro)}
+  .face .qtext{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;line-height:1.35}
+  .face .atext{font-size:15.5px;font-weight:500;line-height:1.4}
+  .face .hint{margin-top:auto;padding-top:14px;font-size:11.5px;opacity:.6;font-family:"JetBrains Mono",monospace}
+  .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{border:none;border-radius:12px;padding:13px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:.12s}
+  .btn:active{transform:scale(.97)}
+  .btn-review{background:var(--alert-soft);color:var(--alert);border:1px solid #f0c3b3}
+  .btn-known{background:#e7f0e9;color:var(--ok);border:1px solid #bfe0cc}
+  .btn-wide{grid-column:1 / -1;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600}
+  .done{text-align:center;padding:30px 16px}
+  .done .big{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;margin-bottom:6px}
+  .done .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .mapcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 15px;margin-bottom:14px}
+  .mapcard h3{font-family:"Space Grotesk",sans-serif;margin:0 0 2px;font-size:15px}
+  .mapcard .mcsub{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+  .mapcard svg{width:100%;height:auto;display:block}
+  .land{fill:#dce6f0;stroke:#c3d2e2;stroke-width:1}
+  .maplabel{font-family:"Space Grotesk",sans-serif;font-size:11px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .dotuk{fill:var(--baro);stroke:#fff;stroke-width:1.5}
+  .dotos{fill:var(--sun);stroke:#fff;stroke-width:1.5}
+  .eqline{stroke:var(--sun);stroke-width:1.5;stroke-dasharray:5 4}
+  .eqlabel{font-family:"JetBrains Mono",monospace;font-size:9px;fill:#9a6a09;letter-spacing:.05em}
+  .compass{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;fill:var(--muted)}
+  .mapnote{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .mapnote b{color:var(--alert)}
+  footer{color:var(--muted);font-size:11px;text-align:center;margin-top:24px;font-family:"JetBrains Mono",monospace}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="dial" aria-hidden="true"></div>
+    <div>
+      <h1>Large Data Set Revision</h1>
+      <p>Edexcel &middot; Variables / Locations / Templates / Self-test</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="vars">11 Variables</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="cities">8 Locations</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tmpl">Templates</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quiz">Self-test</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview" class="active">
+    <h2 class="eyebrow">Most examined &middot; learn first</h2>
+    <div class="stat">
+      <div class="b"><div class="n">184 days</div><div class="l">1 May &ndash; 31 Oct</div></div>
+      <div class="b"><div class="n">1987 &amp; 2015</div><div class="l">these two years only</div></div>
+      <div class="b"><div class="n">8</div><div class="l">locations (5 UK + 3 overseas)</div></div>
+      <div class="b"><div class="n">11</div><div class="l">variables</div></div>
+    </div>
+
+    <div class="alert">
+      <span class="pin">Key fact 1</span>
+      <div><b>May&ndash;October only.</b> The data only covers May to October (no November&ndash;April). So for any "why can't you estimate December / winter" &rarr; answer: <b>outside the data range (the LDS only covers May&ndash;October)</b>.</div>
+    </div>
+
+    <div class="alert">
+      <span class="pin">Key fact 2</span>
+      <div><b>Overseas locations have only 4 variables.</b> Beijing / Jacksonville / Perth only have: temperature, rainfall, windspeed, pressure. <b>No</b> cloud cover, sunshine, humidity, visibility or gust. So "why can't you study cloud cover in Beijing" &rarr; <b>no cloud cover data for overseas locations</b>.</div>
+    </div>
+
+    <div class="alert">
+      <span class="pin">Key fact 3</span>
+      <div><b>Perth is in the Southern Hemisphere.</b> May&ndash;October there is autumn &rarr; winter, so Perth is the <b>coldest overseas location</b> and the one with the <b>most different weather</b>; Beijing is actually warm during this period.</div>
+    </div>
+
+    <div class="card">
+      <h3>Data conventions</h3>
+      <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">
+        <span class="tag t-qual">n/a</span> data not available<br>
+        <span class="tag t-disc">tr</span> trace = rainfall &lt; 0.05mm &mdash; <b>treat as 0</b><br>
+        <span class="tag t-cont">&mdash;</span> a dash for visibility = missing data<br>
+        <b>The LDS has gaps</b> &rarr; this is the answer to "why is the sample fewer than 184 / fewer than expected".
+      </p>
+    </div>
+  </section>
+
+  <section id="vars">
+    <h2 class="eyebrow">11 variables &middot; name + unit + type</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">
+      <span class="tag t-cont">continuous</span>
+      <span class="tag t-disc">discrete</span>
+      <span class="tag t-qual">qualitative</span>
+    </p>
+    <div id="varlist"></div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Beaufort scale (windspeed)</h3>
+      <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Windspeed is also given on the Beaufort scale &mdash; know the categories (used in questions like "Moderate days"):</p>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--ink);font-family:'JetBrains Mono',monospace;line-height:1.8">
+        0 &mdash; <b>Calm</b> &mdash; &lt;1 kn<br>
+        1&ndash;3 &mdash; <b>Light</b> &mdash; 1&ndash;10 kn<br>
+        4 &mdash; <b>Moderate</b> &mdash; 11&ndash;16 kn<br>
+        5 &mdash; <b>Fresh</b> &mdash; 17&ndash;21 kn
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Suitable for a normal distribution?</h3>
+      <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Sometimes asked: "why is X not suitable to model with a normal distribution?"</p>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--ink)">
+        <b>Not suitable:</b> Cloud cover (discrete, oktas) &middot; Rainfall (skewed, not bell-shaped) &middot; Pressure (skewed) &middot; Windspeed (not symmetric). Wind direction is qualitative, so it can't be modelled this way either.
+      </p>
+    </div>
+  </section>
+
+  <section id="cities">
+    <h2 class="eyebrow">8 locations &middot; characteristics</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">
+      <span class="flagtag uk">UK</span> 5 UK stations &middot;
+      <span class="flagtag os">OVERSEAS</span> 3 overseas (only 4 variables)
+    </p>
+
+    <div class="mapcard">
+      <h3>UK stations</h3>
+      <p class="mcsub">North &rarr; cooler. Leuchars is the most northerly = coldest; Camborne (SW, by the sea) = wettest.</p>
+      <svg viewBox="0 0 230 290" role="img" aria-label="Map of the 5 UK weather stations">
+        <path class="land" d="M96,22 C103,30 104,40 102,50 C100,62 92,66 90,78 C88,90 96,96 92,106 C100,112 106,116 110,128 C116,140 126,146 130,158 C133,166 126,172 120,178 C128,184 138,184 144,192 C148,198 142,204 134,204 C120,205 110,202 102,206 C92,210 80,206 70,210 C62,213 58,210 56,214 C62,218 70,214 76,212 C86,209 96,212 102,206 C96,196 86,194 80,184 C74,174 80,164 76,154 C72,142 64,140 64,128 C64,116 72,112 74,100 C76,88 70,82 74,70 C78,56 86,54 88,44 C90,36 90,28 96,22 Z"/>
+        <!-- compass -->
+        <line x1="205" y1="56" x2="205" y2="30" stroke="#5b6b80" stroke-width="1.5"/>
+        <path d="M201,36 L205,28 L209,36" fill="none" stroke="#5b6b80" stroke-width="1.5"/>
+        <text class="compass" x="205" y="22" text-anchor="middle">N</text>
+        <!-- stations -->
+        <circle class="dotuk" cx="96" cy="66" r="4.5"/><text class="maplabel" x="106" y="69">Leuchars</text>
+        <circle class="dotuk" cx="100" cy="128" r="4.5"/><text class="maplabel" x="110" y="131">Leeming</text>
+        <circle class="dotuk" cx="124" cy="186" r="4.5"/><text class="maplabel" x="134" y="189">Heathrow</text>
+        <circle class="dotuk" cx="100" cy="204" r="4.5"/><text class="maplabel" x="100" y="224" text-anchor="middle">Hurn</text>
+        <circle class="dotuk" cx="62" cy="212" r="4.5"/><text class="maplabel" x="58" y="232" text-anchor="middle">Camborne</text>
+      </svg>
+    </div>
+
+    <div class="mapcard">
+      <h3>Overseas stations</h3>
+      <p class="mcsub">Only 4 variables each (temperature, rainfall, windspeed, pressure).</p>
+      <svg viewBox="0 0 420 230" role="img" aria-label="World map of the 3 overseas weather stations">
+        <!-- continents (schematic) -->
+        <path class="land" d="M40,55 C30,70 35,90 55,98 C75,104 95,96 100,82 C104,70 96,58 80,52 C64,46 50,46 40,55 Z"/>
+        <path class="land" d="M88,108 C82,120 88,140 98,158 C106,172 118,170 120,154 C122,138 116,124 110,112 C104,104 94,100 88,108 Z"/>
+        <path class="land" d="M180,52 C172,58 176,68 186,70 C196,72 204,66 202,58 C200,50 190,48 180,52 Z"/>
+        <path class="land" d="M186,82 C180,96 184,118 196,140 C204,154 216,150 218,134 C220,118 214,104 210,92 C206,84 194,78 186,82 Z"/>
+        <path class="land" d="M212,46 C205,58 215,70 235,72 C265,75 300,70 320,60 C335,52 330,40 310,38 C280,35 235,36 212,46 Z"/>
+        <path class="land" d="M305,138 C298,146 305,158 320,160 C338,162 350,154 348,144 C346,134 332,130 320,132 C314,133 309,134 305,138 Z"/>
+        <!-- equator -->
+        <line class="eqline" x1="10" y1="115" x2="410" y2="115"/>
+        <text class="eqlabel" x="408" y="111" text-anchor="end">EQUATOR</text>
+        <!-- stations -->
+        <circle class="dotos" cx="92" cy="92" r="5"/><text class="maplabel" x="100" y="90">Jacksonville</text>
+        <circle class="dotos" cx="305" cy="70" r="5"/><text class="maplabel" x="313" y="70">Beijing</text>
+        <circle class="dotos" cx="312" cy="150" r="5"/><text class="maplabel" x="318" y="165">Perth</text>
+      </svg>
+      <p class="mapnote">Perth sits <b>below the Equator</b> &rarr; Southern Hemisphere &rarr; seasons reversed (May&ndash;Oct = autumn&rarr;winter, so it's cold).</p>
+    </div>
+
+    <div class="citygrid" id="citylist"></div>
+  </section>
+
+  <section id="tmpl">
+    <h2 class="eyebrow">Context-question templates &middot; just apply them</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Red text <b>must appear</b> or you lose the mark.</p>
+    <div id="tmpllist"></div>
+  </section>
+
+  <section id="quiz">
+    <h2 class="eyebrow">Self-test &middot; active recall</h2>
+    <div class="qbar" id="catbar"></div>
+    <div class="progress" id="prog"></div>
+    <div id="quizarea"></div>
+  </section>
+
+  <footer>Now go drill the LDS question bank &mdash; you've got this, Nico</footer>
+</main>
+
+<script>
+const VARS=[
+  {name:"Daily Mean Temperature",unit:"°C",type:"cont",meta:"Given to 1 d.p. A negative value means below 0°C."},
+  {name:"Daily Total Rainfall",unit:"mm",type:"cont",meta:"tr = trace = rainfall < 0.05mm; treat as 0 when calculating."},
+  {name:"Daily Total Sunshine",unit:"hours",type:"cont",meta:"Recorded in hours, to 1 d.p."},
+  {name:"Daily Maximum Relative Humidity",unit:"%",type:"cont",meta:"Above 95% is linked to mist / fog; 100% = air fully saturated."},
+  {name:"Daily Mean Windspeed",unit:"knots",type:"cont",meta:"1 knot = 1.15 mph. Also given on the Beaufort scale."},
+  {name:"Daily Maximum Gust",unit:"knots",type:"cont",meta:"Maximum instantaneous speed over a 24-hour period."},
+  {name:"Daily Mean Wind Direction",unit:"degrees (°) + cardinal",type:"qual",meta:"Degrees from true North, rounded to nearest 10°, plus cardinal direction (N/E/S/W)."},
+  {name:"Daily Maximum Gust Direction",unit:"degrees (°) + cardinal",type:"qual",meta:"The direction during the maximum gust."},
+  {name:"Cloud Cover",unit:"oktas (0–8)",type:"disc",meta:"Eighths of the sky covered by cloud. 0 = clear, 8 = overcast. The classic discrete-variable example."},
+  {name:"Visibility",unit:"decametres (dam)",type:"cont",meta:"Horizontal visibility. A dash '—' means missing data."},
+  {name:"Pressure",unit:"hPa",type:"cont",meta:"Hectopascals. 1 hPa = 1 mb (millibar)."}
+];
+const TYPELABEL={cont:["continuous","t-cont"],disc:["discrete","t-disc"],qual:["qualitative","t-qual"]};
+
+const CITIES=[
+  {n:"Camborne",uk:true,key:"Wettest in the UK",d:"South-west England, near the sea. Highest UK rainfall."},
+  {n:"Heathrow",uk:true,key:"Warmest & driest UK",d:"London (SE). Highest UK temperatures, relatively dry."},
+  {n:"Hurn",uk:true,key:"South coast",d:"Southern England (Dorset), near the coast."},
+  {n:"Leeming",uk:true,key:"Northern, inland",d:"Northern England (Yorkshire), an inland station."},
+  {n:"Leuchars",uk:true,key:"Coldest UK + windy",d:"Scotland, the most northerly UK station; near the sea, so windy and cool."},
+  {n:"Beijing",uk:false,key:"Hot + low windspeed",d:"China, Northern Hemisphere. Warm in May–Oct, low windspeed, large continental temperature range."},
+  {n:"Jacksonville",uk:false,key:"Hottest + wettest overall",d:"Florida, USA, Northern Hemisphere, near the sea. Hot and wet."},
+  {n:"Perth",uk:false,key:"Southern Hemisphere · reversed seasons · coldest overseas",d:"Australia, Southern Hemisphere! May–Oct is autumn → winter, so it is cold and the most different from the others. Near the sea, windy."}
+];
+
+const TMPLS=[
+  {q:"Comment on suitability of the sampling method / why it isn't representative",
+   a:'Only used [n] days from <em>one location and one month</em>, so not representative of the whole UK / the whole year.'},
+  {q:"How to make better use of the LDS",
+   a:'Use data from <em>more UK locations and more months</em>. (For a UK study, name only UK locations — not overseas.)'},
+  {q:"Why is the sample fewer than 184 / fewer than expected",
+   a:'The LDS has <em>gaps</em> (some readings are n/a).'},
+  {q:"Why is the estimate unreliable (e.g. estimating December)",
+   a:'The LDS only has data for <em>May–October</em>, so [December] is <em>outside the data range</em>.'},
+  {q:"Why can't you study [cloud cover / sunshine / humidity] in an overseas city",
+   a:'The LDS does <em>not contain that data for overseas locations</em> (only temperature / rainfall / windspeed / pressure).'},
+  {q:"Why must you clean the data before finding the mean",
+   a:'Remove the <em>n/a</em> values and treat <em>tr as 0</em> before calculating.'}
+];
+
+const CARDS=[
+  {cat:"Units",q:"Unit of Daily Mean Temperature?",a:"°C (continuous, 1 d.p.)"},
+  {cat:"Units",q:"Unit of Daily Total Rainfall? What is 'tr'?",a:"mm. tr = trace, < 0.05mm, treat as 0"},
+  {cat:"Units",q:"Unit of Daily Total Sunshine?",a:"hours"},
+  {cat:"Units",q:"Unit of Daily Mean Windspeed? 1 knot = ?",a:"knots; 1 knot = 1.15 mph"},
+  {cat:"Units",q:"Unit of Pressure?",a:"hPa (hectopascals); 1 hPa = 1 mb"},
+  {cat:"Units",q:"Unit of Cloud Cover?",a:"oktas (0–8) — a discrete variable"},
+  {cat:"Units",q:"Unit of Visibility?",a:"decametres (dam)"},
+  {cat:"Units",q:"Unit of Relative Humidity? Above what % is fog likely?",a:"%; above 95% → mist / fog"},
+  {cat:"Units",q:"Give an example of a discrete variable in the LDS",a:"Cloud cover (oktas 0–8)"},
+  {cat:"Units",q:"How is Wind Direction recorded?",a:"Degrees (nearest 10°) + cardinal direction (N/E/S/W)"},
+  {cat:"Locations",q:"Warmest UK location?",a:"Heathrow"},
+  {cat:"Locations",q:"Coldest UK location? Why?",a:"Leuchars (most northerly, in Scotland)"},
+  {cat:"Locations",q:"Wettest UK location?",a:"Camborne (SW, near the sea)"},
+  {cat:"Locations",q:"Driest UK location?",a:"Heathrow"},
+  {cat:"Locations",q:"Hottest & wettest location overall?",a:"Jacksonville (Florida)"},
+  {cat:"Locations",q:"Which location is in the Southern Hemisphere? What does that mean?",a:"Perth. May–Oct is autumn→winter, so it's cold and the most different"},
+  {cat:"Locations",q:"Hot + low windspeed → which location?",a:"Beijing"},
+  {cat:"Locations",q:"The 5 UK locations?",a:"Camborne, Heathrow, Hurn, Leeming, Leuchars"},
+  {cat:"Locations",q:"The 3 overseas locations?",a:"Beijing, Jacksonville, Perth"},
+  {cat:"Key facts",q:"Which months does the LDS cover?",a:"May–October only (no Nov–April)"},
+  {cat:"Key facts",q:"Which years? How many days?",a:"1987 and 2015; 184 days"},
+  {cat:"Key facts",q:"Which 4 variables do overseas locations have?",a:"Temperature, rainfall, windspeed, pressure"},
+  {cat:"Key facts",q:"Which variables are missing for overseas locations?",a:"Cloud cover, sunshine, humidity, visibility, gust"},
+  {cat:"Key facts",q:"What does 'n/a' mean?",a:"Data not available"},
+  {cat:"Key facts",q:"Why might a sample be fewer than 184 days?",a:"The LDS has gaps (n/a values)"},
+  {cat:"Units",q:"Beaufort scale: what is 4? What knot range?",a:"Moderate; 11–16 kn"},
+  {cat:"Units",q:"Beaufort scale: what is 0? And what is 5?",a:"0 = Calm (<1 kn); 5 = Fresh (17–21 kn)"},
+  {cat:"Key facts",q:"Which LDS variables are NOT suitable for a normal distribution?",a:"Cloud cover (discrete), rainfall (skewed), pressure (skewed), windspeed (not symmetric)"},
+  {cat:"Templates",q:"Standard answer: 'comment on the sampling method'?",a:"only n days, one location, one month → not representative"},
+  {cat:"Templates",q:"Standard answer: 'make better use of the LDS'?",a:"more UK locations and more months"},
+  {cat:"Templates",q:"Why is estimating December unreliable?",a:"LDS only covers May–Oct, December is outside the data range"},
+  {cat:"Templates",q:"Why can't you study cloud cover in Beijing?",a:"No cloud cover data for overseas locations"},
+  {cat:"Templates",q:"Why must you clean the data?",a:"Remove n/a values, treat tr as 0"}
+];
+
+const $=s=>document.querySelector(s);
+const ce=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+(function(){const box=$("#varlist");VARS.forEach(v=>{const[lbl,cls]=TYPELABEL[v.type];const row=ce("div","vrow");
+  row.innerHTML='<div class="name">'+v.name+'</div><div class="unit">'+v.unit+'</div><div class="meta"><span class="tag '+cls+'">'+lbl+'</span>'+v.meta+'</div>';
+  box.appendChild(row);});})();
+
+(function(){const box=$("#citylist");CITIES.forEach(c=>{const el=ce("div","city "+(c.uk?"uk":"os"));
+  el.innerHTML='<h3>'+c.n+' <span class="flagtag '+(c.uk?'uk':'os')+'">'+(c.uk?'UK':'OVERSEAS')+'</span></h3><p><span class="key">'+c.key+'.</span> '+c.d+'</p>';
+  box.appendChild(el);});})();
+
+(function(){const box=$("#tmpllist");TMPLS.forEach(t=>{const el=ce("div","tmpl");
+  el.innerHTML='<div class="q">'+t.q+'</div><div class="a">'+t.a+'</div>';box.appendChild(el);});})();
+
+document.querySelectorAll(".tab").forEach(tab=>{tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected","false"));
+  tab.setAttribute("aria-selected","true");
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  $("#"+tab.dataset.tab).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+});});
+
+const CATS=["All","Units","Locations","Key facts","Templates"];
+let activeCat="All",deck=[],idx=0,knownCount=0,reviewPile=[];
+function buildCatBar(){const bar=$("#catbar");bar.innerHTML="";CATS.forEach(c=>{const b=ce("button","chip");
+  b.textContent=c;b.setAttribute("aria-pressed",c===activeCat?"true":"false");
+  b.onclick=()=>{activeCat=c;buildCatBar();startDeck();};bar.appendChild(b);});}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startDeck(){let pool=activeCat==="All"?CARDS.slice():CARDS.filter(c=>c.cat===activeCat);
+  deck=shuffle(pool.slice());idx=0;knownCount=0;reviewPile=[];renderCard();}
+function renderCard(){const area=$("#quizarea");
+  if(idx>=deck.length){
+    if(reviewPile.length){
+      area.innerHTML='<div class="done"><div class="big">Round done</div><div class="sub">'+knownCount+' learned, '+reviewPile.length+' to review again.</div></div>';
+      const c1=ce("button","btn btn-review");c1.style.width="100%";c1.style.marginBottom="8px";c1.textContent="Review only the tricky ones ("+reviewPile.length+")";
+      c1.onclick=()=>{deck=shuffle(reviewPile.slice());idx=0;knownCount=0;reviewPile=[];renderCard();};
+      const c2=ce("button","btn btn-wide");c2.textContent="Restart whole set";c2.onclick=startDeck;
+      area.appendChild(c1);area.appendChild(c2);
+    }else{
+      area.innerHTML='<div class="done"><div class="big">All learned ✓</div><div class="sub">You cleared all '+deck.length+' cards. Switch category, or go drill questions.</div></div>';
+      const c2=ce("button","btn btn-wide");c2.style.width="100%";c2.textContent="Go again";c2.onclick=startDeck;area.appendChild(c2);
+    }
+    $("#prog").innerHTML="";return;
+  }
+  const card=deck[idx];
+  $("#prog").innerHTML='Card <b>'+(idx+1)+'</b> / '+deck.length+' &middot; Got it: <b>'+knownCount+'</b>';
+  area.innerHTML="";
+  const flip=ce("div","flip");
+  flip.innerHTML='<div class="flipinner"><div class="face front"><div class="cat">'+card.cat+'</div><div class="qtext">'+card.q+'</div><div class="hint">Tap to see the answer →</div></div><div class="face back"><div class="cat">Answer</div><div class="atext">'+card.a+'</div><div class="hint">Choose below: Got it / Review again</div></div></div>';
+  flip.querySelector(".flipinner").onclick=()=>flip.classList.toggle("show");
+  area.appendChild(flip);
+  const ctrls=ce("div","ctrls");
+  const rev=ce("button","btn btn-review");rev.textContent="Review again ↻";rev.onclick=()=>{reviewPile.push(card);next();};
+  const kn=ce("button","btn btn-known");kn.textContent="Got it ✓";kn.onclick=()=>{knownCount++;next();};
+  ctrls.appendChild(rev);ctrls.appendChild(kn);area.appendChild(ctrls);
+}
+function next(){idx++;renderCard();}
+buildCatBar();startDeck();
+</script>
+</body>
+</html>
